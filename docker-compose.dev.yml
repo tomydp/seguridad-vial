@@ -1,0 +1,49 @@
+# docker-compose.dev.yml
+services:
+  web:
+    container_name: seguridad_vial_web
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      # Asegura que Next escuche dentro del contenedor
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      # Útil para hot-reload sobre volúmenes en Linux
+      WATCHPACK_POLLING: "true"
+      CI: "true"  
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: >
+      sh -c "pnpm install &&
+             pnpm next dev -H 0.0.0.0 -p 3000"
+
+  db:
+    image: mysql:8.0
+    container_name: seguridad_vial_db
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: seguridad_vial
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "app", "-papp"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  dbdata:

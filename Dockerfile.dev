@@ -1,0 +1,27 @@
+# Dockerfile.dev
+FROM node:20-bullseye
+
+# Habilitar pnpm vía Corepack
+RUN corepack enable
+
+# Crear directorio y dejarlo para el usuario node
+WORKDIR /app
+RUN chown -R node:node /app
+
+# Recién ahora cambiamos de usuario
+USER node
+
+# Copiamos manifiestos primero para cachear deps
+COPY --chown=node:node package.json pnpm-lock.yaml* ./
+
+# Instalar dependencias (si no hay lock igual instala)
+RUN pnpm install || pnpm install
+
+# Copiamos el resto del código
+COPY --chown=node:node . .
+
+# Hot reload fiable en volúmenes (Linux)
+ENV WATCHPACK_POLLING=true
+
+EXPOSE 3000
+CMD ["pnpm", "next", "dev", "-H", "0.0.0.0", "-p", "3000"]
