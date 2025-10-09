@@ -1,0 +1,150 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum GameType {
+  MEMOTEST
+  ROSCO
+  TRIVIA
+}
+
+model User {
+  id           Int              @id @default(autoincrement())
+  name         String
+  age          Int
+  dni          String           @unique @db.VarChar(25)
+  phone        String           @db.VarChar(20)
+  createdAt    DateTime         @default(now())
+
+  // Relaciones
+  gameSessions GameSession[]
+  scores       Score[]
+  achievements UserAchievement[]
+}
+
+model GameSession {
+  id             Int        @id @default(autoincrement())
+  userId         Int
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameType       GameType
+  score          Int        @default(0)
+  totalQuestions Int        @default(0)   // En Rosco: letras jugadas; en Memotest: total de pares (o movimientos objetivo)
+  correctAnswers Int        @default(0)
+  wrongAnswers   Int        @default(0)
+  timeSpent      Int?                     // segundos totales
+  completed      Boolean    @default(false)
+  startedAt      DateTime   @default(now())
+  completedAt    DateTime?
+
+  roscoTurns     RoscoTurn[]
+  memotestMoves  MemotestMove[]
+
+  seed           String?
+}
+
+model RoscoQuestion {
+  id        Int      @id @default(autoincrement())
+  letter    String   // "A".."Z" (o "Ñ")
+  prompt    String   @db.Text
+  answer    String
+  createdAt DateTime @default(now())
+
+  // Relaciones
+  turns     RoscoTurn[]
+
+  @@index([letter])
+}
+
+model RoscoTurn {
+  id            Int           @id @default(autoincrement())
+  gameSessionId Int
+  gameSession   GameSession   @relation(fields: [gameSessionId], references: [id], onDelete: Cascade)
+
+  letter        String
+  questionId    Int
+  question      RoscoQuestion @relation(fields: [questionId], references: [id])
+
+  givenAnswer   String?
+  isCorrect     Boolean       @default(false)
+  timeSpent     Int?          // segundos para esa letra
+  answeredAt    DateTime      @default(now())
+
+  @@index([gameSessionId])
+  @@index([letter])
+}
+
+model MemotestCard {
+  id        Int      @id @default(autoincrement())
+  pairKey   String   // identifica el par (dos cartas comparten el mismo pairKey)
+  imageUrl  String?
+  label     String?
+  createdAt DateTime @default(now())
+
+  // Relaciones
+  movesAsCard1 MemotestMove[] @relation("MoveCard1")
+  movesAsCard2 MemotestMove[] @relation("MoveCard2")
+
+  @@index([pairKey])
+}
+
+model MemotestMove {
+  id            Int          @id @default(autoincrement())
+  gameSessionId Int
+  gameSession   GameSession  @relation(fields: [gameSessionId], references: [id], onDelete: Cascade)
+
+  // cartas volteadas (opcional guardar IDs concretos del banco; si tu tablero es procedural, podés guardar solo pairKeys)
+  card1Id       Int?
+  card2Id       Int?
+  card1         MemotestCard? @relation("MoveCard1", fields: [card1Id], references: [id])
+  card2         MemotestCard? @relation("MoveCard2", fields: [card2Id], references: [id])
+
+  matched       Boolean       @default(false)
+  timeSpent     Int?          // segundos para ese movimiento
+  movedAt       DateTime      @default(now())
+
+  @@index([gameSessionId])
+}
+
+model Score {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totalScore  Int      @default(0)
+  gamesPlayed Int      @default(0)
+  bestScore   Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+model Achievement {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String    @db.Text
+  icon        String?
+  requirement String    // "complete_10_games", "perfect_score", etc.
+  points      Int       @default(0)
+  users       UserAchievement[]
+  createdAt   DateTime  @default(now())
+}
+
+model UserAchievement {
+  id            Int          @id @default(autoincrement())
+  userId        Int
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId Int
+  achievement   Achievement  @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime     @default(now())
+
+  @@unique([userId, achievementId])
+}

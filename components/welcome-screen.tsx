@@ -7,25 +7,39 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
-import { getAgeCategory } from "@/lib/game-data"
+import { ageCategoryLabels, getAgeCategory } from "@/lib/game-data"
 
 interface WelcomeScreenProps {
-  onStart: (name: string, age: number) => void
+  onStart: (player: { name: string; age: number; dni: string; phone: string }) => void
 }
 
 export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
   const [name, setName] = useState("")
   const [age, setAge] = useState("")
+  const [dni, setDni] = useState("")
+  const [phone, setPhone] = useState("")
+  const ageNumber = Number.parseInt(age, 10)
+  const isAgeValid = !Number.isNaN(ageNumber) && ageNumber >= 6 && ageNumber <= 100
+  const derivedCategory = isAgeValid ? getAgeCategory(ageNumber) : null
+  const derivedCategoryLabel = derivedCategory ? ageCategoryLabels[derivedCategory] : null
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const ageNum = Number.parseInt(age)
-    if (name.trim() && ageNum >= 6 && ageNum <= 100) {
-      onStart(name.trim(), ageNum)
+    const ageNum = Number.parseInt(age, 10)
+    const dniValue = dni.trim()
+    const phoneValue = phone.trim()
+    if (name.trim() && !Number.isNaN(ageNum) && ageNum >= 6 && ageNum <= 100 && dniValue && phoneValue) {
+      onStart({
+        name: name.trim(),
+        age: ageNum,
+        dni: dniValue,
+        phone: phoneValue,
+      })
     }
   }
 
-  const isValid = name.trim() && age && Number.parseInt(age) >= 6 && Number.parseInt(age) <= 100
+  const isValid =
+    Boolean(name.trim()) && isAgeValid && dni.trim().length >= 7 && phone.trim().length >= 6
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
@@ -72,10 +86,40 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
                 max={100}
               />
             </div>
-            {age && Number.parseInt(age) >= 6 && (
+            <div className="space-y-2">
+              <Label htmlFor="dni" className="text-base sm:text-lg font-semibold">
+                ¿Cuál es tu DNI?
+              </Label>
+              <Input
+                id="dni"
+                type="text"
+                inputMode="numeric"
+                placeholder="Ej: 12345678"
+                value={dni}
+                onChange={(e) => setDni(e.target.value)}
+                className="text-base sm:text-lg h-12 sm:h-14 text-center"
+                maxLength={25}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone" className="text-base sm:text-lg font-semibold">
+                ¿Tu número de teléfono?
+              </Label>
+              <Input
+                id="phone"
+                type="tel"
+                inputMode="tel"
+                placeholder="Ej: +54 11 2345 6789"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="text-base sm:text-lg h-12 sm:h-14 text-center"
+                maxLength={20}
+              />
+            </div>
+            {isAgeValid && derivedCategoryLabel && (
               <div className="p-3 sm:p-4 bg-primary/10 rounded-lg text-center">
                 <p className="text-base sm:text-lg font-medium">
-                  Categoría: <span className="font-bold capitalize">{getAgeCategory(Number.parseInt(age))}</span>
+                  Categoría: <span className="font-bold">{derivedCategoryLabel}</span>
                 </p>
               </div>
             )}

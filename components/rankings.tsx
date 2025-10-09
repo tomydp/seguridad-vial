@@ -1,25 +1,88 @@
 "use client"
 
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { getTodayScores } from "@/lib/storage"
-import type { AgeCategory } from "@/lib/game-data"
+import { ageCategoryLabels, type AgeCategory } from "@/lib/game-data"
 
 interface RankingsProps {
   onBack: () => void
 }
 
+interface RankingEntry {
+  id: number
+  name: string
+  age: number
+  category: string
+  game: string
+  score: number
+  completedAt: string
+}
+
+interface RankingsResponse {
+  updatedAt: string
+  entries: RankingEntry[]
+}
+
 export function Rankings({ onBack }: RankingsProps) {
-  const todayScores = getTodayScores()
+  const [entries, setEntries] = useState<RankingEntry[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null)
 
-  const categories: AgeCategory[] = ["niños", "adolescentes", "adultos"]
+  useEffect(() => {
+    let cancelled = false
 
-  const getCategoryScores = (category: AgeCategory) => {
-    return todayScores
-      .filter((s) => s.category === category)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 5)
-  }
+    const fetchRankings = async () => {
+      setIsLoading(true)
+      setError(null)
+      try {
+        const response = await fetch("/api/rankings")
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`)
+        }
+        const data = (await response.json()) as RankingsResponse
+        if (!cancelled) {
+          setEntries(data.entries ?? [])
+          setLastUpdated(data.updatedAt ?? new Date().toISOString())
+        }
+      } catch (err) {
+        console.error("[Rankings] fetch failed", err)
+        if (!cancelled) {
+          setError("No pudimos obtener los rankings. Reintentá en unos segundos.")
+          setEntries([])
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void fetchRankings()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const categories = useMemo<AgeCategory[]>(() => ["niños", "adolescentes_y_adultos"], [])
+
+  const normalizeCategory = useCallback((value: string): AgeCategory => {
+    const normalized = value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    if (normalized === "ninos" || normalized === "nino" || normalized === "niños") return "niños"
+    return "adolescentes_y_adultos"
+  }, [])
+
+  const categoryScores = useMemo(() => {
+    return categories.reduce<Record<string, RankingEntry[]>>((acc, category) => {
+      acc[category] = entries
+        .filter((entry) => normalizeCategory(entry.category ?? "") === category)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5)
+      return acc
+    }, {})
+  }, [categories, entries, normalizeCategory])
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
@@ -28,29 +91,36 @@ export function Rankings({ onBack }: RankingsProps) {
           <div className="text-6xl">🏆</div>
           <CardTitle className="text-4xl font-bold">Rankings del Día</CardTitle>
           <p className="text-muted-foreground text-lg">Los mejores puntajes de hoy</p>
+          <p className="text-muted-foreground text-sm">
+            {isLoading && "Actualizando rankings..."}
+            {error && error}
+            {!isLoading && !error && lastUpdated && `Actualizado: ${new Date(lastUpdated).toLocaleTimeString()}`}
+          </p>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 gap-6">
             {categories.map((category) => {
-              const scores = getCategoryScores(category)
+              const scores = categoryScores[category] ?? []
               return (
                 <Card key={category} className="border-2">
                   <CardHeader>
-                    <CardTitle className="text-2xl capitalize flex items-center gap-2">
-                      {category === "niños" && "👶"}
-                      {category === "adolescentes" && "🧑"}
-                      {category === "adultos" && "👨"}
-                      {category}
+                    <CardTitle className="text-2xl flex items-center gap-2">
+                      {category === "niños" ? "👶" : "🧑‍🦳"}
+                      {ageCategoryLabels[category]}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {scores.length === 0 ? (
+                    {isLoading ? (
+                      <p className="text-center text-muted-foreground py-8">Cargando...</p>
+                    ) : error ? (
+                      <p className="text-center text-muted-foreground py-8">Sin datos</p>
+                    ) : scores.length === 0 ? (
                       <p className="text-center text-muted-foreground py-8">No hay puntajes aún</p>
                     ) : (
                       <div className="space-y-3">
                         {scores.map((score, idx) => (
                           <div
-                            key={idx}
+                            key={`${score.id}-${score.game}-${idx}`}
                             className={`flex items-center justify-between p-3 rounded-lg ${
                               idx === 0 ? "bg-primary/20 border-2 border-primary" : "bg-muted"
                             }`}

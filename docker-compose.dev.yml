@@ -10,6 +10,7 @@ services:
         condition: service_healthy
     ports:
       - "3000:3000"
+      - "5555:5555"
     env_file:
       - .env
     environment:
@@ -23,8 +24,9 @@ services:
       - .:/app
       - /app/node_modules
     command: >
-      sh -c "pnpm install &&
-             pnpm next dev -H 0.0.0.0 -p 3000"
+      sh -c "CI=true pnpm install &&
+        pnpm next dev -H 0.0.0.0 -p 3000"
+
 
   db:
     image: mysql:8.0
