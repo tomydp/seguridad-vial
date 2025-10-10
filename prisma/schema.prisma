@@ -32,6 +32,7 @@ model User {
   achievements UserAchievement[]
 
   @@unique([name, age])
+  @@map("t_user")
 }
 
 model GameSession {
@@ -52,6 +53,8 @@ model GameSession {
   memotestMoves  MemotestMove[]
 
   seed           String?
+
+  @@map("t_game_session")
 }
 
 model RoscoQuestion {
@@ -67,6 +70,7 @@ model RoscoQuestion {
   @@index([letter])
   // Opcional: evitar preguntas duplicadas por letra+prompt
   // @@unique([letter, prompt])
+  @@map("t_rosco_question")
 }
 
 model RoscoAnswer {
@@ -79,6 +83,7 @@ model RoscoAnswer {
 
   @@unique([questionId, text])  // evita sinónimos duplicados
   @@index([questionId])         // opcional, acelera joins
+  @@map("t_rosco_answer")
 }
 
 model RoscoTurn {
@@ -98,6 +103,7 @@ model RoscoTurn {
   @@index([gameSessionId])
   @@index([letter])
   @@index([questionId])        // opcional, acelera queries por pregunta
+  @@map("t_rosco_turn")
 }
 
 model MemotestCard {
@@ -112,6 +118,7 @@ model MemotestCard {
   movesAsCard2 MemotestMove[] @relation("MoveCard2")
 
   @@index([pairKey])
+  @@map("t_memotest_card")
 }
 
 model MemotestMove {
@@ -130,6 +137,7 @@ model MemotestMove {
   movedAt       DateTime      @default(now())
 
   @@index([gameSessionId])
+  @@map("t_memotest_move")
 }
 
 model Score {
@@ -140,6 +148,7 @@ model Score {
   gamesPlayed Int      @default(0)
   bestScore   Int      @default(0)
   updatedAt   DateTime @updatedAt
+  @@map("t_score")
 }
 
 model Achievement {
@@ -151,6 +160,7 @@ model Achievement {
   points      Int       @default(0)
   users       UserAchievement[]
   createdAt   DateTime  @default(now())
+  @@map("t_achievement")
 }
 
 model UserAchievement {
@@ -162,4 +172,5 @@ model UserAchievement {
   unlockedAt    DateTime     @default(now())
 
   @@unique([userId, achievementId])
+  @@map("t_user_achievement")
 }
