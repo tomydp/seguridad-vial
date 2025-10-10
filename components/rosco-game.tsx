@@ -27,6 +27,16 @@ interface RoscoTurnLogEntry {
   answeredAt: string
 }
 
+type RoscoReviewEntry = {
+  key: string | number
+  letter: string
+  prompt: string
+  givenAnswer: string | null
+  correctAnswer: string
+  acceptedAnswers: string[]
+  status: "incorrect" | "unanswered"
+}
+
 const TOTAL_TIME_SECONDS = 180
 const ROSCO_WORD = ["S", "E", "G", "U", "R", "I", "D", "A", "D", "V", "I", "A", "L"]
 const normalizeText = (input: string) =>
@@ -195,6 +205,45 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
   const progressTime = ((TOTAL_TIME_SECONDS - timeLeft) / TOTAL_TIME_SECONDS) * 100
   const formattedTime = `${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, "0")}`
 
+  const turnLogMap = useMemo(() => {
+    const map = new Map<number, RoscoTurnLogEntry>()
+    for (const entry of turnLog) {
+      map.set(entry.questionId, entry)
+    }
+    return map
+  }, [turnLog])
+
+  const reviewDetails = useMemo<RoscoReviewEntry[]>(() => {
+    if (gameStatus !== "finished") return []
+
+    return questions.reduce<RoscoReviewEntry[]>((acc, question, idx) => {
+      const answered = answeredQuestions[idx] ?? false
+      const isCorrect = correctAnswers[idx] ?? false
+
+      if (answered && isCorrect) {
+        return acc
+      }
+
+      const logEntry = typeof question.id === "number" ? turnLogMap.get(question.id) : undefined
+      const preferredAnswer = question.preferredAnswer ?? question.answers[0] ?? ""
+      if (!preferredAnswer) {
+        return acc
+      }
+
+      acc.push({
+        key: question.id ?? `${question.letter}-${idx}`,
+        letter: question.letter,
+        prompt: question.question,
+        givenAnswer: logEntry?.givenAnswer ?? null,
+        correctAnswer: preferredAnswer,
+        acceptedAnswers: question.answers,
+        status: answered ? "incorrect" : "unanswered",
+      })
+
+      return acc
+    }, [])
+  }, [answeredQuestions, correctAnswers, gameStatus, questions, turnLogMap])
+
   const motivationalMessage = useMemo(() => {
     if (!totalPossibleScore) return "¡Seguí practicando para mejorar!"
     const percentage = (score / totalPossibleScore) * 100
@@ -231,20 +280,62 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
         Array.from(buckets.entries(), ([letter, list]) => [letter, shuffle(list)]),
       )
 
-      const ordered = ROSCO_WORD.map((targetLetter) => {
+      const usedPrompts = new Set<string>()
+      const usedPreferredAnswers = new Set<string>()
+
+      const sanitized = ROSCO_WORD.map<RoscoQuestion>((targetLetter) => {
         const queue = letterQueues.get(targetLetter)
-        if (queue && queue.length > 0) {
-          const selected = queue.shift()!
-          return { ...selected, letter: targetLetter }
+        if (!queue || queue.length === 0) {
+          throw new Error(`Faltan preguntas para la letra ${targetLetter}`)
         }
-        return null
+
+        while (queue.length > 0) {
+          const candidate = queue.shift()!
+          const trimmedAnswers = candidate.answers
+            .map((candidateAnswer) => candidateAnswer.trim())
+            .filter((candidateAnswer) => candidateAnswer.length > 0)
+
+          if (trimmedAnswers.length === 0) {
+            continue
+          }
+
+          const uniqueAnswers = Array.from(
+            new Map(trimmedAnswers.map((answer) => [normalizeText(answer), answer])).values(),
+          )
+
+          if (uniqueAnswers.length === 0) {
+            continue
+          }
+
+          let preferredAnswer = candidate.preferredAnswer?.trim()
+          if (!preferredAnswer || !uniqueAnswers.includes(preferredAnswer)) {
+            preferredAnswer = uniqueAnswers[0]
+          }
+
+          const promptKey = normalizeText(candidate.question)
+          const preferredKey = normalizeText(preferredAnswer)
+
+          if (usedPrompts.has(promptKey) || usedPreferredAnswers.has(preferredKey)) {
+            continue
+          }
+
+          usedPrompts.add(promptKey)
+          usedPreferredAnswers.add(preferredKey)
+
+          const normalizedAnswers = uniqueAnswers.includes(preferredAnswer)
+            ? uniqueAnswers
+            : [preferredAnswer, ...uniqueAnswers]
+
+          return {
+            ...candidate,
+            letter: targetLetter,
+            answers: normalizedAnswers,
+            preferredAnswer,
+          }
+        }
+
+        throw new Error(`No hay consignas únicas disponibles para la letra ${targetLetter}`)
       })
-
-      if (ordered.some((q) => q === null)) {
-        throw new Error("Faltan preguntas para completar la palabra SEGURIDADVIAL")
-      }
-
-      const sanitized = ordered.filter((q): q is RoscoQuestion => q !== null)
 
       setQuestions(sanitized)
       setAnsweredQuestions(new Array(sanitized.length).fill(false))
@@ -368,7 +459,16 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
     const trimmedAnswer = answer.trim()
     if (!trimmedAnswer) return
 
-    const isCorrect = normalizeText(trimmedAnswer) === normalizeText(currentQuestion.answer)
+    const normalizedGivenAnswer = normalizeText(trimmedAnswer)
+    const acceptedAnswers =
+      currentQuestion.answers.length > 0
+        ? currentQuestion.answers
+        : currentQuestion.preferredAnswer
+          ? [currentQuestion.preferredAnswer]
+          : []
+    const isCorrect = acceptedAnswers.some(
+      (candidate) => normalizeText(candidate) === normalizedGivenAnswer,
+    )
     if (isCorrect) {
       setScore((prev) => prev + 10)
     }
@@ -523,6 +623,46 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
                   <p className="text-xs lg:text-sm text-muted-foreground">Precisión</p>
                   <p className="text-lg lg:text-2xl font-bold">{accuracy}%</p>
                 </div>
+              </div>
+              <div className="space-y-3 text-left">
+                {reviewDetails.length > 0 ? (
+                  <>
+                    <h3 className="text-base lg:text-lg font-semibold">Repaso de respuestas</h3>
+                    <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      {reviewDetails.map((detail) => {
+                        const alternatives = detail.acceptedAnswers.filter(
+                          (candidate) => normalizeText(candidate) !== normalizeText(detail.correctAnswer),
+                        )
+
+                        return (
+                          <div key={detail.key} className="p-3 sm:p-4 bg-card/60 rounded-lg border">
+                            <p className="text-sm lg:text-base font-semibold text-balance">
+                              Letra {detail.letter}: {detail.prompt}
+                            </p>
+                            <p className="text-xs lg:text-sm text-muted-foreground">
+                              {detail.status === "unanswered"
+                                ? "No contestaste esta consigna."
+                                : `Tu respuesta: ${detail.givenAnswer ?? "—"}`}
+                            </p>
+                            <p className="text-xs lg:text-sm">
+                              Respuesta correcta:{" "}
+                              <span className="font-medium text-primary">{detail.correctAnswer}</span>
+                            </p>
+                            {alternatives.length > 0 && (
+                              <p className="text-xs lg:text-sm text-muted-foreground">
+                                También se acepta: {alternatives.join(", ")}
+                              </p>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm lg:text-base font-semibold text-center">
+                    ¡Excelente! Respondiste correctamente todas las consignas.
+                  </p>
+                )}
               </div>
             </div>
             <Button size="lg" className="w-full text-base lg:text-lg" onClick={onFinish}>

@@ -55,16 +55,30 @@ model GameSession {
 }
 
 model RoscoQuestion {
-  id        Int      @id @default(autoincrement())
-  letter    String   // "A".."Z" (o "Ñ")
-  prompt    String   @db.Text
-  answer    String
-  createdAt DateTime @default(now())
+  id        Int           @id @default(autoincrement())
+  letter    String        // "A".."Z" (o "Ñ")
+  prompt    String        @db.Text
+  createdAt DateTime      @default(now())
 
   // Relaciones
+  answers   RoscoAnswer[]
   turns     RoscoTurn[]
 
   @@index([letter])
+  // Opcional: evitar preguntas duplicadas por letra+prompt
+  // @@unique([letter, prompt])
+}
+
+model RoscoAnswer {
+  id         Int    @id @default(autoincrement())
+  questionId Int
+  text       String
+  preferred  Boolean @default(false)
+
+  question   RoscoQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, text])  // evita sinónimos duplicados
+  @@index([questionId])         // opcional, acelera joins
 }
 
 model RoscoTurn {
@@ -83,6 +97,7 @@ model RoscoTurn {
 
   @@index([gameSessionId])
   @@index([letter])
+  @@index([questionId])        // opcional, acelera queries por pregunta
 }
 
 model MemotestCard {

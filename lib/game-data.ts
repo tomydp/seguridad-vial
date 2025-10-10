@@ -4,7 +4,8 @@ export interface RoscoQuestion {
   id?: number
   letter: string
   question: string
-  answer: string
+  answers: string[]
+  preferredAnswer?: string
   hint?: string
 }
 
@@ -26,70 +27,70 @@ export const roscoQuestions: RoscoQuestion[] = [
     letter: "S",
     question:
       "Empieza con S. Dispositivo de tres luces (roja, amarilla y verde) que regula el tránsito en las esquinas",
-    answer: "SEMAFORO",
+    answers: ["SEMAFORO"],
   },
   {
     letter: "E",
     question: "Empieza con E. Acción de dejar el vehículo detenido en la vía pública",
-    answer: "ESTACIONAR",
+    answers: ["ESTACIONAR"],
   },
   {
     letter: "G",
     question: "Empieza con G. Movimiento del vehículo para cambiar de dirección, debe señalizarse con la luz de...",
-    answer: "GIRO",
+    answers: ["GIRO"],
   },
   {
     letter: "U",
     question: "Contiene la letra U. Elemento de seguridad obligatorio que debe usar el conductor y todos los pasajeros",
-    answer: "CINTURON",
+    answers: ["CINTURON"],
   },
   {
     letter: "R",
     question: "Empieza con R. Documento obligatorio que habilita a conducir vehículos en Argentina",
-    answer: "REGISTRO",
+    answers: ["REGISTRO"],
   },
   {
     letter: "I",
     question: "Empieza con I. Violación a las normas de tránsito que puede resultar en multa o quita de puntos",
-    answer: "INFRACCION",
+    answers: ["INFRACCION"],
   },
   {
     letter: "D",
     question:
       "Empieza con D. En una rotonda o bocacalle sin señalizar, tiene prioridad el vehículo que viene por la...",
-    answer: "DERECHA",
+    answers: ["DERECHA"],
   },
   {
     letter: "A",
     question:
       "Empieza con A. Sustancia cuyo consumo está prohibido al conducir. El límite legal en Argentina es 0,5 g/l en sangre",
-    answer: "ALCOHOL",
+    answers: ["ALCOHOL"],
   },
   {
     letter: "D",
     question: "Empieza con D. Espacio que debe mantenerse entre vehículos para evitar colisiones",
-    answer: "DISTANCIA",
+    answers: ["DISTANCIA"],
   },
   {
     letter: "V",
     question: "Empieza con V. En zonas urbanas de Argentina, el límite general es de 40 a 60 km/h de...",
-    answer: "VELOCIDAD",
+    answers: ["VELOCIDAD"],
   },
   {
     letter: "I",
     question: "Contiene la letra I. Luz que se enciende y apaga para indicar un giro o cambio de carril",
-    answer: "INTERMITENTE",
+    answers: ["INTERMITENTE"],
   },
   {
     letter: "A",
     question: "Empieza con A. Vía de alta velocidad con múltiples carriles, como la Panamericana o la 25 de Mayo",
-    answer: "AUTOPISTA",
+    answers: ["AUTOPISTA"],
   },
   {
     letter: "L",
     question:
       "Empieza con L. Dispositivos de iluminación del vehículo que deben encenderse de noche o con poca visibilidad",
-    answer: "LUCES",
+    answers: ["LUCES"],
   },
 ]
 
@@ -105,6 +106,12 @@ export const memotestCards: MemotestCard[] = [
   { id: 9, label: "Señal de tránsito 9", imageSrc: "/memotest/9.jpeg" },
   { id: 10, label: "Señal de tránsito 10", imageSrc: "/memotest/10.png" },
   { id: 11, label: "Señal de tránsito 11", imageSrc: "/memotest/11.png" },
+  { id: 12, label: "Señal de tránsito 12", imageSrc: "/memotest/12.jpeg" },
+  { id: 13, label: "Señal de tránsito 13", imageSrc: "/memotest/13.jpeg" },
+  { id: 14, label: "Señal de tránsito 14", imageSrc: "/memotest/14.jpeg" },
+  { id: 15, label: "Señal de tránsito 15", imageSrc: "/memotest/15.jpeg" },
+  { id: 16, label: "Señal de tránsito 16", imageSrc: "/memotest/16.jpeg" },
+  { id: 17, label: "Señal de tránsito 17", imageSrc: "/memotest/17.jpeg" },
 ]
 
 export const triviaQuestions: TriviaQuestion[] = [

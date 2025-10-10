@@ -31,7 +31,7 @@ interface TurnLogEntry {
 }
 
 const computeScore = (moves: number) => Math.max(0, 1000 - moves * 10)
-const PAIRS_PER_GAME = 6
+const PAIRS_PER_GAME = 9
 
 const buildDeck = (): GameCard[] => {
   const pairsToUse = Math.min(PAIRS_PER_GAME, memotestCards.length)
@@ -264,7 +264,7 @@ export function MemotestGame({
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
-      <Card className="w-full max-w-4xl shadow-2xl border-4">
+      <Card className="w-full max-w-7xl shadow-2xl border-4">
         <CardHeader>
           <div className="flex justify-between items-center">
             <div>
@@ -278,7 +278,7 @@ export function MemotestGame({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-4">
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-4 lg:gap-6">
             {cards.map((card) => {
               const isFlipped = flipped.includes(card.id) || matched.includes(card.id)
               const isMatched = matched.includes(card.id)
@@ -300,13 +300,13 @@ export function MemotestGame({
                   }`}
                 >
                   {isFlipped ? (
-                    <div className="flex h-full w-full items-center justify-center p-2 sm:p-3">
+                    <div className="flex h-full w-full items-center justify-center p-2 sm:p-3 lg:p-4">
                       <div className="relative h-full w-full">
                         <Image
                           src={card.imageSrc}
                           alt={card.content}
                           fill
-                          sizes="(max-width: 640px) 30vw, 180px"
+                          sizes="(max-width: 640px) 30vw, (max-width: 1024px) 18vw, (max-width: 1536px) 12vw, 10vw"
                           className="object-contain"
                         />
                       </div>
