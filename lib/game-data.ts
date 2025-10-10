@@ -331,7 +331,7 @@ export const ageCategoryLabels: Record<AgeCategory, string> = {
 }
 
 export function getAgeCategory(age: number): AgeCategory {
-  if (age >= 6 && age <= 12) return "niños"
+  if (age >= 4 && age <= 12) return "niños"
   return "adolescentes_y_adultos"
 }
 

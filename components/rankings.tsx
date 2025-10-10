@@ -86,28 +86,28 @@ export function Rankings({ onBack }: RankingsProps) {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
-      <Card className="w-full max-w-6xl shadow-2xl border-4">
+      <Card className="w-full max-w-4xl lg:max-w-5xl shadow-2xl border-4">
         <CardHeader className="text-center space-y-4">
-          <div className="text-6xl">🏆</div>
-          <CardTitle className="text-4xl font-bold">Rankings del Día</CardTitle>
-          <p className="text-muted-foreground text-lg">Los mejores puntajes de hoy</p>
-          <p className="text-muted-foreground text-sm">
+          <div className="text-4xl lg:text-6xl">🏆</div>
+          <CardTitle className="text-3xl lg:text-4xl font-bold">Rankings del Día</CardTitle>
+          <p className="text-muted-foreground text-base lg:text-lg">Los mejores puntajes de hoy</p>
+          <p className="text-muted-foreground text-xs lg:text-sm">
             {isLoading && "Actualizando rankings..."}
             {error && error}
             {!isLoading && !error && lastUpdated && `Actualizado: ${new Date(lastUpdated).toLocaleTimeString()}`}
           </p>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid lg:grid-cols-2 gap-6">
             {categories.map((category) => {
               const scores = categoryScores[category] ?? []
               return (
                 <Card key={category} className="border-2">
                   <CardHeader>
-                    <CardTitle className="text-2xl flex items-center gap-2">
-                      {category === "niños" ? "👶" : "🧑‍🦳"}
-                      {ageCategoryLabels[category]}
-                    </CardTitle>
+                  <CardTitle className="text-xl lg:text-2xl flex items-center gap-2">
+                    {category === "niños" ? "👶" : "🧑‍🦳"}
+                    {ageCategoryLabels[category]}
+                  </CardTitle>
                   </CardHeader>
                   <CardContent>
                     {isLoading ? (
@@ -126,15 +126,15 @@ export function Rankings({ onBack }: RankingsProps) {
                             }`}
                           >
                             <div className="flex items-center gap-3">
-                              <span className="text-2xl font-bold w-8">
+                              <span className="text-xl lg:text-2xl font-bold w-8">
                                 {idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`}
                               </span>
                               <div>
-                                <p className="font-semibold">{score.name}</p>
+                                <p className="font-semibold text-sm lg:text-base">{score.name}</p>
                                 <p className="text-xs text-muted-foreground capitalize">{score.game}</p>
                               </div>
                             </div>
-                            <span className="text-xl font-bold text-primary">{score.score}</span>
+                            <span className="text-lg lg:text-xl font-bold text-primary">{score.score}</span>
                           </div>
                         ))}
                       </div>
@@ -144,7 +144,7 @@ export function Rankings({ onBack }: RankingsProps) {
               )
             })}
           </div>
-          <Button size="lg" className="w-full text-xl" onClick={onBack}>
+          <Button size="lg" className="w-full text-lg lg:text-xl" onClick={onBack}>
             Volver al Menú
           </Button>
         </CardContent>

@@ -27,7 +27,7 @@ interface RoscoTurnLogEntry {
   answeredAt: string
 }
 
-const TOTAL_TIME_SECONDS = 120
+const TOTAL_TIME_SECONDS = 180
 const ROSCO_WORD = ["S", "E", "G", "U", "R", "I", "D", "A", "D", "V", "I", "A", "L"]
 const normalizeText = (input: string) =>
   input
@@ -442,9 +442,9 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
         <Card className="w-full max-w-md shadow-2xl border-4">
           <CardHeader className="text-center space-y-2">
-            <CardTitle className="text-xl sm:text-2xl font-bold">Cargando preguntas...</CardTitle>
+            <CardTitle className="text-base lg:text-xl font-bold">Cargando preguntas...</CardTitle>
           </CardHeader>
-          <CardContent className="text-center text-sm sm:text-base text-muted-foreground">
+          <CardContent className="text-center text-sm lg:text-base text-muted-foreground">
             Preparando el rosco con preguntas reales de la base de datos.
           </CardContent>
         </Card>
@@ -457,11 +457,11 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
         <Card className="w-full max-w-lg shadow-2xl border-4 space-y-4">
           <CardHeader className="text-center space-y-3">
-            <div className="text-4xl sm:text-6xl">⚠️</div>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">No pudimos cargar el Rosco</CardTitle>
+            <div className="text-3xl lg:text-4xl">⚠️</div>
+            <CardTitle className="text-lg lg:text-2xl font-bold">No pudimos cargar el Rosco</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-center">
-            <p className="text-base sm:text-lg text-muted-foreground">{loadError}</p>
+            <p className="text-sm lg:text-base text-muted-foreground">{loadError}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Button size="lg" onClick={() => void loadQuestions()}>
                 Reintentar
@@ -481,11 +481,11 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
         <Card className="w-full max-w-lg shadow-2xl border-4 space-y-4">
           <CardHeader className="text-center space-y-3">
-            <div className="text-4xl sm:text-6xl">🤔</div>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">Sin preguntas disponibles</CardTitle>
+            <div className="text-3xl lg:text-4xl">🤔</div>
+            <CardTitle className="text-lg lg:text-2xl font-bold">Sin preguntas disponibles</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-center">
-            <p className="text-base sm:text-lg text-muted-foreground">
+            <p className="text-sm lg:text-base text-muted-foreground">
               No encontramos preguntas en la base de datos del Rosco. Ejecutá el seed con `pnpm prisma db seed`.
             </p>
             <Button size="lg" variant="outline" onClick={onFinish}>
@@ -502,30 +502,30 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
         <Card className="w-full max-w-2xl shadow-2xl border-4">
           <CardHeader className="text-center space-y-4">
-            <div className="text-5xl sm:text-7xl">🎉</div>
-            <CardTitle className="text-2xl sm:text-4xl font-bold">¡Juego Terminado!</CardTitle>
+            <div className="text-4xl lg:text-5xl">🎉</div>
+            <CardTitle className="text-2xl lg:text-3xl font-bold">¡Juego Terminado!</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4 sm:space-y-6 text-center">
+          <CardContent className="space-y-4 lg:space-y-6 text-center">
             <div className="space-y-4">
-              <div className="text-4xl sm:text-6xl font-bold text-primary">{score}</div>
-              <p className="text-xl sm:text-2xl font-semibold">puntos</p>
-              <div className="p-4 sm:p-6 bg-primary/10 rounded-xl">
-                <p className="text-lg sm:text-2xl font-bold text-balance">{motivationalMessage}</p>
+              <div className="text-2xl lg:text-4xl font-bold text-primary">{score}</div>
+              <p className="text-lg lg:text-xl font-semibold">puntos</p>
+              <div className="p-4 lg:p-6 bg-primary/10 rounded-xl">
+                <p className="text-base lg:text-xl font-bold text-balance">{motivationalMessage}</p>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:gap-4 text-left">
                 <div className="p-3 sm:p-4 bg-card rounded-lg border-2">
-                  <p className="text-xs sm:text-sm text-muted-foreground">Preguntas respondidas</p>
-                  <p className="text-2xl sm:text-3xl font-bold">
+                  <p className="text-xs lg:text-sm text-muted-foreground">Preguntas respondidas</p>
+                  <p className="text-lg lg:text-2xl font-bold">
                     {answeredCount}/{totalQuestions}
                   </p>
                 </div>
                 <div className="p-3 sm:p-4 bg-card rounded-lg border-2">
-                  <p className="text-xs sm:text-sm text-muted-foreground">Precisión</p>
-                  <p className="text-2xl sm:text-3xl font-bold">{accuracy}%</p>
+                  <p className="text-xs lg:text-sm text-muted-foreground">Precisión</p>
+                  <p className="text-lg lg:text-2xl font-bold">{accuracy}%</p>
                 </div>
               </div>
             </div>
-            <Button size="lg" className="w-full text-lg sm:text-xl" onClick={onFinish}>
+            <Button size="lg" className="w-full text-base lg:text-lg" onClick={onFinish}>
               Volver al menú
             </Button>
           </CardContent>
@@ -540,13 +540,13 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
         <CardHeader>
           <div className="flex justify-between items-center mb-4 gap-2">
             <div className="text-left">
-              <p className="text-xs sm:text-sm text-muted-foreground">Puntaje</p>
-              <p className="text-xl sm:text-3xl font-bold text-primary">{score}</p>
+              <p className="text-xs lg:text-sm text-muted-foreground">Puntaje</p>
+              <p className="text-lg lg:text-2xl font-bold text-primary">{score}</p>
             </div>
             <div className="text-center">
-              <p className="text-xs sm:text-sm text-muted-foreground">Tiempo</p>
+              <p className="text-xs lg:text-sm text-muted-foreground">Tiempo</p>
               <p
-                className={`text-xl sm:text-3xl font-bold ${
+                className={`text-lg lg:text-2xl font-bold ${
                   isPaused ? "text-muted-foreground" : "text-destructive"
                 }`}
               >
@@ -554,13 +554,13 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs sm:text-sm text-muted-foreground">Respondidas</p>
-              <p className="text-xl sm:text-3xl font-bold">
+              <p className="text-xs lg:text-sm text-muted-foreground">Respondidas</p>
+              <p className="text-lg lg:text-2xl font-bold">
                 {answeredCount}/{totalQuestions}
               </p>
             </div>
           </div>
-          <Progress value={progressTime} className="h-2 sm:h-3" />
+          <Progress value={progressTime} className="h-2 lg:h-3" />
         </CardHeader>
         <CardContent className="space-y-4 sm:space-y-6">
           <CircularRosco
@@ -571,43 +571,43 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
             questionStates={questionStates}
           />
 
-          <div className="text-center space-y-3 sm:space-y-4">
+          <div className="text-center space-y-3 lg:space-y-4">
             {isPaused ? (
               <>
-                <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-muted text-muted-foreground text-3xl sm:text-4xl font-bold">
+                <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-muted text-muted-foreground text-2xl lg:text-3xl font-bold">
                   ⏸️
                 </div>
-                <p className="text-lg sm:text-2xl font-semibold text-balance leading-relaxed px-2">
+                <p className="text-base lg:text-xl font-semibold text-balance leading-relaxed px-2">
                   Juego pausado. Presioná Continuar para seguir con la letra {resumeLetter ?? ""}.
                 </p>
               </>
             ) : (
               <>
-                <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary text-primary-foreground text-3xl sm:text-4xl font-bold">
+                <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary text-primary-foreground text-2xl lg:text-3xl font-bold">
                   {currentQuestion.letter}
                 </div>
-                <p className="text-lg sm:text-2xl font-semibold text-balance leading-relaxed px-2">
+                <p className="text-base lg:text-xl font-semibold text-balance leading-relaxed px-2">
                   {currentQuestion.question}
                 </p>
               </>
             )}
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3 lg:space-y-4">
             <Input
               type="text"
               placeholder={isPaused ? "Juego pausado" : "Tu respuesta..."}
               value={answer}
               onChange={(event) => setAnswer(event.target.value)}
-              className="text-lg sm:text-2xl h-12 sm:h-16 text-center font-semibold"
+              className="text-base lg:text-lg h-12 lg:h-14 text-center font-semibold"
               disabled={isPaused}
               autoFocus
             />
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 gap-3 lg:gap-4">
               <Button
                 type="submit"
                 size="lg"
-                className="h-12 sm:h-14 text-base sm:text-xl"
+                className="h-12 lg:h-14 text-base lg:text-lg"
                 disabled={isPaused || !answer.trim()}
               >
                 ✓ Responder
@@ -616,7 +616,7 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
                 type="button"
                 size="lg"
                 variant={isPaused ? "default" : "outline"}
-                className={`h-12 sm:h-14 text-base sm:text-xl ${isPaused ? "" : "bg-transparent"}`}
+                className={`h-12 lg:h-14 text-base lg:text-lg ${isPaused ? "" : "bg-transparent"}`}
                 onClick={handlePass}
               >
                 {isPaused ? "Continuar" : "→ Pasapalabra"}

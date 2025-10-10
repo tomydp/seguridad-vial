@@ -182,36 +182,36 @@ export function TriviaGame({
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
         <Card className="w-full max-w-3xl shadow-2xl border-4">
           <CardHeader className="text-center space-y-3">
-            <div className="text-5xl sm:text-6xl">🎉</div>
-            <CardTitle className="text-2xl sm:text-4xl font-bold">Trivia completada</CardTitle>
+            <div className="text-3xl lg:text-5xl">🎉</div>
+            <CardTitle className="text-2xl lg:text-3xl font-bold">Trivia completada</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6 text-center">
             <div className="space-y-4">
-              <p className="text-lg text-muted-foreground">{message}</p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <p className="text-base lg:text-lg text-muted-foreground">{message}</p>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="p-3 rounded-xl border bg-card">
                   <p className="text-xs text-muted-foreground uppercase tracking-wide">Puntaje</p>
-                  <p className="text-2xl font-bold text-primary">{score}</p>
+                  <p className="text-xl lg:text-2xl font-bold text-primary">{score}</p>
                 </div>
                 <div className="p-3 rounded-xl border bg-card">
                   <p className="text-xs text-muted-foreground uppercase tracking-wide">Correctas</p>
-                  <p className="text-2xl font-bold text-emerald-600">{correctCount}</p>
+                  <p className="text-xl lg:text-2xl font-bold text-emerald-600">{correctCount}</p>
                 </div>
                 <div className="p-3 rounded-xl border bg-card">
                   <p className="text-xs text-muted-foreground uppercase tracking-wide">Incorrectas</p>
-                  <p className="text-2xl font-bold text-destructive">{wrongCount}</p>
+                  <p className="text-xl lg:text-2xl font-bold text-destructive">{wrongCount}</p>
                 </div>
                 <div className="p-3 rounded-xl border bg-card">
                   <p className="text-xs text-muted-foreground uppercase tracking-wide">Precisión</p>
-                  <p className="text-2xl font-bold text-secondary">{accuracy}%</p>
+                  <p className="text-xl lg:text-2xl font-bold text-secondary">{accuracy}%</p>
                 </div>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
-              <Button size="lg" className="flex-1" onClick={initializeGame}>
+              <Button size="lg" className="flex-1 text-base lg:text-lg" onClick={initializeGame}>
                 Jugar de nuevo
               </Button>
-              <Button size="lg" variant="outline" className="flex-1" onClick={onFinish}>
+              <Button size="lg" variant="outline" className="flex-1 text-base lg:text-lg" onClick={onFinish}>
                 Volver al menú
               </Button>
             </div>
@@ -226,8 +226,8 @@ export function TriviaGame({
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
         <Card className="w-full max-w-xl shadow-2xl border-4">
           <CardHeader className="text-center space-y-3">
-            <div className="text-4xl sm:text-5xl">🤔</div>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">No hay preguntas disponibles</CardTitle>
+            <div className="text-3xl lg:text-4xl">🤔</div>
+            <CardTitle className="text-xl lg:text-2xl font-bold">No hay preguntas disponibles</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-center text-muted-foreground">
             <p>Revisá la configuración de la trivia o recargá la página para intentarlo nuevamente.</p>
@@ -242,21 +242,21 @@ export function TriviaGame({
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
-      <Card className="w-full max-w-4xl shadow-2xl border-4">
+      <Card className="w-full max-w-3xl lg:max-w-4xl shadow-2xl border-4">
         <CardHeader className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-xl sm:text-3xl font-bold">Trivia Seguridad Vial</CardTitle>
-              <p className="text-muted-foreground text-sm sm:text-base">
+              <CardTitle className="text-lg lg:text-2xl font-bold">Trivia Seguridad Vial</CardTitle>
+              <p className="text-muted-foreground text-sm lg:text-base">
                 Pregunta {currentIndex + 1} de {questionsCount}
               </p>
             </div>
             <div className="text-right">
               <p className="text-xs text-muted-foreground uppercase tracking-wide">Puntaje</p>
-              <p className="text-2xl font-bold text-primary">{score}</p>
+              <p className="text-xl lg:text-2xl font-bold text-primary">{score}</p>
             </div>
           </div>
-          <Progress value={progress} className="h-3" />
+          <Progress value={progress} className="h-2 lg:h-3" />
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-3">
@@ -266,7 +266,7 @@ export function TriviaGame({
               {currentRound.question.category === "infracciones" && "Infracciones"}
               {currentRound.question.category === "consejos" && "Consejos de conducción"}
             </span>
-            <h2 className="text-lg sm:text-2xl font-semibold text-balance">{currentRound.question.question}</h2>
+            <h2 className="text-base lg:text-xl font-semibold text-balance">{currentRound.question.question}</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {currentRound.options.map((option) => {
@@ -279,7 +279,7 @@ export function TriviaGame({
                   key={option}
                   type="button"
                   variant="outline"
-                  className={`h-auto whitespace-normal text-left p-4 text-sm sm:text-base transition-all ${
+                  className={`h-auto whitespace-normal text-left p-4 text-sm lg:text-base transition-all ${
                     isCorrect ? "border-green-500 bg-green-100 text-green-900" : ""
                   } ${isWrongSelected ? "border-red-500 bg-red-100 text-red-900" : ""}`}
                   onClick={() => handleSelectOption(option)}

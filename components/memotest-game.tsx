@@ -209,32 +209,32 @@ export function MemotestGame({
   if (gameStatus === "finished") {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
-        <Card className="w-full max-w-2xl shadow-2xl border-4">
+        <Card className="w-full max-w-xl lg:max-w-2xl shadow-2xl border-4">
           <CardHeader className="text-center space-y-4">
-            <div className="text-5xl sm:text-7xl">🎉</div>
-            <CardTitle className="text-2xl sm:text-4xl font-bold">¡Completado!</CardTitle>
+            <div className="text-3xl lg:text-4xl">🎉</div>
+            <CardTitle className="text-2xl lg:text-3xl font-bold">¡Completado!</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 sm:space-y-6 text-center">
             <div className="space-y-4">
-              <div className="text-4xl sm:text-6xl font-bold text-primary">{score}</div>
-              <p className="text-xl sm:text-2xl font-semibold">puntos</p>
-              <div className="p-4 sm:p-6 bg-primary/10 rounded-xl">
-                <p className="text-lg sm:text-2xl font-bold text-balance">{getMessage()}</p>
+              <div className="text-2xl lg:text-4xl font-bold text-primary">{score}</div>
+              <p className="text-lg lg:text-xl font-semibold">puntos</p>
+              <div className="p-4 lg:p-6 bg-primary/10 rounded-xl">
+                <p className="text-base lg:text-xl font-bold text-balance">{getMessage()}</p>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:gap-4 text-left">
                 <div className="p-3 sm:p-4 bg-card rounded-lg border-2">
-                  <p className="text-xs sm:text-sm text-muted-foreground">Movimientos</p>
-                  <p className="text-2xl sm:text-3xl font-bold">{moves}</p>
+                  <p className="text-xs lg:text-sm text-muted-foreground">Movimientos</p>
+                  <p className="text-lg lg:text-2xl font-bold">{moves}</p>
                 </div>
                 <div className="p-3 sm:p-4 bg-card rounded-lg border-2">
-                  <p className="text-xs sm:text-sm text-muted-foreground">Parejas</p>
-                  <p className="text-2xl sm:text-3xl font-bold">
+                  <p className="text-xs lg:text-sm text-muted-foreground">Parejas</p>
+                  <p className="text-lg lg:text-2xl font-bold">
                     {totalPairs || PAIRS_PER_GAME}
                   </p>
                 </div>
               </div>
             </div>
-            <Button size="lg" className="w-full text-lg sm:text-xl" onClick={onFinish}>
+            <Button size="lg" className="w-full text-base lg:text-lg" onClick={onFinish}>
               Volver al Menú
             </Button>
           </CardContent>
@@ -246,10 +246,10 @@ export function MemotestGame({
   if (cards.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
-        <Card className="w-full max-w-xl shadow-2xl border-4 space-y-4">
+        <Card className="w-full max-w-lg shadow-2xl border-4 space-y-4">
           <CardHeader className="text-center space-y-3">
-            <div className="text-4xl sm:text-6xl">🤔</div>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">No hay cartas disponibles</CardTitle>
+            <div className="text-3xl lg:text-4xl">🤔</div>
+            <CardTitle className="text-xl lg:text-2xl font-bold">No hay cartas disponibles</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-center text-muted-foreground">
             <p>Revisá el seed de Prisma o recargá la página para intentar nuevamente.</p>
@@ -264,16 +264,16 @@ export function MemotestGame({
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
-      <Card className="w-full max-w-5xl shadow-2xl border-4">
+      <Card className="w-full max-w-4xl shadow-2xl border-4">
         <CardHeader>
           <div className="flex justify-between items-center">
             <div>
-              <CardTitle className="text-xl sm:text-3xl">Memotest de Señales</CardTitle>
-              <p className="text-sm sm:text-base text-muted-foreground">Encuentra las parejas</p>
+              <CardTitle className="text-lg lg:text-2xl">Memotest de Señales</CardTitle>
+              <p className="text-sm lg:text-base text-muted-foreground">Encuentra las parejas</p>
             </div>
             <div className="text-right">
-              <p className="text-xs sm:text-sm text-muted-foreground">Movimientos</p>
-              <p className="text-2xl sm:text-4xl font-bold text-primary">{moves}</p>
+              <p className="text-xs lg:text-sm text-muted-foreground">Movimientos</p>
+              <p className="text-xl lg:text-3xl font-bold text-primary">{moves}</p>
             </div>
           </div>
         </CardHeader>
@@ -312,7 +312,7 @@ export function MemotestGame({
                       </div>
                     </div>
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-3xl sm:text-5xl">
+                    <div className="flex h-full w-full items-center justify-center text-2xl lg:text-4xl">
                       <span>🚦</span>
                     </div>
                   )}

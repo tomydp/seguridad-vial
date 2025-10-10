@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { WelcomeScreen } from "@/components/welcome-screen"
 import { GameMenu } from "@/components/game-menu"
 import { RoscoGame } from "@/components/rosco-game"
@@ -19,16 +19,49 @@ export default function Home() {
   const [playerPhone, setPlayerPhone] = useState("")
   const [category, setCategory] = useState<AgeCategory>("adolescentes_y_adultos")
 
-  const handleStart = ({ name, age, dni, phone }: { name: string; age: number; dni: string; phone: string }) => {
+  const hasValidPlayer = useMemo(() => {
+    const trimmedName = playerName.trim()
+    const trimmedDni = playerDni.trim()
+    const trimmedPhone = playerPhone.trim()
+    return (
+      trimmedName.length > 0 &&
+      playerAge >= 4 &&
+      playerAge <= 100 &&
+      trimmedDni.length >= 7 &&
+      trimmedPhone.length >= 6
+    )
+  }, [playerAge, playerDni, playerName, playerPhone])
+
+  const applyPlayerData = ({ name, age, dni, phone }: { name: string; age: number; dni: string; phone: string }) => {
     setPlayerName(name)
     setPlayerAge(age)
     setPlayerDni(dni)
     setPlayerPhone(phone)
     setCategory(getAgeCategory(age))
+  }
+
+  const handleStart = ({ name, age, dni, phone }: { name: string; age: number; dni: string; phone: string }) => {
+    applyPlayerData({ name, age, dni, phone })
     setScreen("menu")
   }
 
+  const handleViewRankingsFromWelcome = (player: {
+    name: string
+    age: number
+    dni: string
+    phone: string
+  } | null) => {
+    if (player) {
+      applyPlayerData(player)
+    }
+    setScreen("rankings")
+  }
+
   const handleSelectGame = (game: "rosco" | "memotest" | "trivia") => {
+    if (!hasValidPlayer) {
+      setScreen("welcome")
+      return
+    }
     const allowedGames = category === "niños" ? ["memotest"] : ["rosco", "trivia"]
     if (!allowedGames.includes(game)) return
     setScreen(game)
@@ -43,12 +76,12 @@ export default function Home() {
   }
 
   const handleBackToMenu = () => {
-    setScreen("menu")
+    setScreen(hasValidPlayer ? "menu" : "welcome")
   }
 
   return (
     <>
-      {screen === "welcome" && <WelcomeScreen onStart={handleStart} />}
+      {screen === "welcome" && <WelcomeScreen onStart={handleStart} onViewRankings={handleViewRankingsFromWelcome} />}
       {screen === "menu" && (
         <GameMenu
           playerName={playerName}
