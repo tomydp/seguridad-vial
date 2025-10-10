@@ -479,17 +479,15 @@ export function RoscoGame({ playerName, playerAge, category, onFinish }: RoscoGa
 
     const timeSpentOnTurn = Math.max(0, Math.round((Date.now() - questionStartedAt) / 1000))
     if (typeof currentQuestion.id === "number") {
-      setTurnLog((prev) => [
-        ...prev,
-        {
-          questionId: currentQuestion.id,
-          letter: currentQuestion.letter,
-          givenAnswer: trimmedAnswer,
-          isCorrect,
-          timeSpent: timeSpentOnTurn,
-          answeredAt: new Date().toISOString(),
-        },
-      ])
+      const turnEntry: RoscoTurnLogEntry = {
+        questionId: currentQuestion.id,
+        letter: currentQuestion.letter,
+        givenAnswer: trimmedAnswer,
+        isCorrect,
+        timeSpent: timeSpentOnTurn,
+        answeredAt: new Date().toISOString(),
+      }
+      setTurnLog((prev) => [...prev, turnEntry])
     }
 
     setAnswer("")
