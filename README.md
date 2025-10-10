@@ -20,6 +20,12 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Database & Prisma
+
+- Run `pnpm prisma:migrate` to create or update the schema locally before invoking `pnpm build`.
+- The custom `pnpm build` script skips `prisma migrate deploy` automatically on Vercel (`VERCEL=1`). Use `SKIP_PRISMA_MIGRATE=true` to skip migrations elsewhere, or `FORCE_PRISMA_MIGRATE=true` if you must run them on Vercel with elevated credentials.
+- Apply production migrations from a privileged environment (for example, locally or via a dedicated pipeline) before triggering a deployment that depends on them.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
