@@ -9,8 +9,6 @@ import { memotestCards, type AgeCategory } from "@/lib/game-data"
 interface MemotestGameProps {
   playerName: string
   playerAge: number
-  playerDni?: string
-  playerPhone?: string
   category: AgeCategory
   onFinish: () => void
 }
@@ -70,8 +68,6 @@ const shuffleDeck = <T,>(items: T[]): T[] => {
 export function MemotestGame({
   playerName,
   playerAge,
-  playerDni,
-  playerPhone,
   category,
   onFinish,
 }: MemotestGameProps) {
@@ -151,43 +147,37 @@ export function MemotestGame({
     const matchedPairsCount = matched.length / 2
     const wrongAttemptsCount = Math.max(0, moves - matchedPairsCount)
 
-    if (playerDni && playerPhone) {
-      void (async () => {
-        try {
-          await fetch("/api/memotest-sessions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              player: {
-                name: playerName,
-                age: playerAge,
-                dni: playerDni,
-                phone: playerPhone,
-              },
-              category,
-              score: finalScore,
-              moves,
-              timeSpent,
-              totalPairs: totalPairs || PAIRS_PER_GAME,
-              matchedPairs: matchedPairsCount,
-              wrongAttempts: wrongAttemptsCount,
-              turns: turnLog,
-            }),
-          })
-        } catch (error) {
-          console.error("[MemotestGame] No se pudo guardar la partida", error)
-        }
-      })()
-    }
+    void (async () => {
+      try {
+        await fetch("/api/memotest-sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            player: {
+              name: playerName,
+              age: playerAge,
+            },
+            category,
+            score: finalScore,
+            moves,
+            timeSpent,
+            totalPairs: totalPairs || PAIRS_PER_GAME,
+            matchedPairs: matchedPairsCount,
+            wrongAttempts: wrongAttemptsCount,
+            turns: turnLog,
+          }),
+        })
+      } catch (error) {
+        console.error("[MemotestGame] No se pudo guardar la partida", error)
+      }
+    })()
   }, [
     category,
     gameStatus,
     matched.length,
     moves,
     playerAge,
-    playerDni,
     playerName,
-    playerPhone,
     startedAt,
     totalPairs,
     turnLog,

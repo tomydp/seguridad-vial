@@ -10,15 +10,13 @@ import { Label } from "@/components/ui/label"
 import { ageCategoryLabels, getAgeCategory } from "@/lib/game-data"
 
 interface WelcomeScreenProps {
-  onStart: (player: { name: string; age: number; dni: string; phone: string }) => void
-  onViewRankings: (player: { name: string; age: number; dni: string; phone: string } | null) => void
+  onStart: (player: { name: string; age: number }) => void
+  onViewRankings: (player: { name: string; age: number } | null) => void
 }
 
 export function WelcomeScreen({ onStart, onViewRankings }: WelcomeScreenProps) {
   const [name, setName] = useState("")
   const [age, setAge] = useState("")
-  const [dni, setDni] = useState("")
-  const [phone, setPhone] = useState("")
   const ageNumber = Number.parseInt(age, 10)
   const isAgeValid = !Number.isNaN(ageNumber) && ageNumber >= 4 && ageNumber <= 100
   const derivedCategory = isAgeValid ? getAgeCategory(ageNumber) : null
@@ -27,21 +25,16 @@ export function WelcomeScreen({ onStart, onViewRankings }: WelcomeScreenProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const ageNum = Number.parseInt(age, 10)
-    const dniValue = dni.trim()
-    const phoneValue = phone.trim()
-    if (name.trim() && !Number.isNaN(ageNum) && ageNum >= 4 && ageNum <= 100 && dniValue && phoneValue) {
+    if (name.trim() && !Number.isNaN(ageNum) && ageNum >= 4 && ageNum <= 100) {
       const payload = {
         name: name.trim(),
         age: ageNum,
-        dni: dniValue,
-        phone: phoneValue,
       }
       onStart(payload)
     }
   }
 
-  const isValid =
-    Boolean(name.trim()) && isAgeValid && dni.trim().length >= 7 && phone.trim().length >= 6
+  const isValid = Boolean(name.trim()) && isAgeValid
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-secondary/10 to-accent/10">
@@ -88,36 +81,6 @@ export function WelcomeScreen({ onStart, onViewRankings }: WelcomeScreenProps) {
                 max={100}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="dni" className="text-base lg:text-lg font-semibold">
-                ¿Cuál es tu DNI?
-              </Label>
-              <Input
-                id="dni"
-                type="text"
-                inputMode="numeric"
-                placeholder="Ej: 12345678"
-                value={dni}
-                onChange={(e) => setDni(e.target.value)}
-                className="text-base lg:text-lg h-11 lg:h-14 text-center"
-                maxLength={25}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone" className="text-base lg:text-lg font-semibold">
-                ¿Tu número de teléfono?
-              </Label>
-              <Input
-                id="phone"
-                type="tel"
-                inputMode="tel"
-                placeholder="Ej: 3573400000"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="text-base lg:text-lg h-11 lg:h-14 text-center"
-                maxLength={20}
-              />
-            </div>
             {isAgeValid && derivedCategoryLabel && (
               <div className="p-3 lg:p-4 bg-primary/10 rounded-lg text-center">
                 <p className="text-base lg:text-lg font-medium">
@@ -145,9 +108,7 @@ export function WelcomeScreen({ onStart, onViewRankings }: WelcomeScreenProps) {
                     !name.trim() ||
                     Number.isNaN(ageNum) ||
                     ageNum < 4 ||
-                    ageNum > 100 ||
-                    dni.trim().length < 7 ||
-                    phone.trim().length < 6
+                    ageNum > 100
                   ) {
                     onViewRankings(null)
                     return
@@ -155,8 +116,6 @@ export function WelcomeScreen({ onStart, onViewRankings }: WelcomeScreenProps) {
                   onViewRankings({
                     name: name.trim(),
                     age: ageNum,
-                    dni: dni.trim(),
-                    phone: phone.trim(),
                   })
                 }}
               >

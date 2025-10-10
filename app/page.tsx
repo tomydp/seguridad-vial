@@ -15,42 +15,25 @@ export default function Home() {
   const [screen, setScreen] = useState<Screen>("welcome")
   const [playerName, setPlayerName] = useState("")
   const [playerAge, setPlayerAge] = useState(0)
-  const [playerDni, setPlayerDni] = useState("")
-  const [playerPhone, setPlayerPhone] = useState("")
   const [category, setCategory] = useState<AgeCategory>("adolescentes_y_adultos")
 
   const hasValidPlayer = useMemo(() => {
     const trimmedName = playerName.trim()
-    const trimmedDni = playerDni.trim()
-    const trimmedPhone = playerPhone.trim()
-    return (
-      trimmedName.length > 0 &&
-      playerAge >= 4 &&
-      playerAge <= 100 &&
-      trimmedDni.length >= 7 &&
-      trimmedPhone.length >= 6
-    )
-  }, [playerAge, playerDni, playerName, playerPhone])
+    return trimmedName.length > 0 && playerAge >= 4 && playerAge <= 100
+  }, [playerAge, playerName])
 
-  const applyPlayerData = ({ name, age, dni, phone }: { name: string; age: number; dni: string; phone: string }) => {
+  const applyPlayerData = ({ name, age }: { name: string; age: number }) => {
     setPlayerName(name)
     setPlayerAge(age)
-    setPlayerDni(dni)
-    setPlayerPhone(phone)
     setCategory(getAgeCategory(age))
   }
 
-  const handleStart = ({ name, age, dni, phone }: { name: string; age: number; dni: string; phone: string }) => {
-    applyPlayerData({ name, age, dni, phone })
+  const handleStart = ({ name, age }: { name: string; age: number }) => {
+    applyPlayerData({ name, age })
     setScreen("menu")
   }
 
-  const handleViewRankingsFromWelcome = (player: {
-    name: string
-    age: number
-    dni: string
-    phone: string
-  } | null) => {
+  const handleViewRankingsFromWelcome = (player: { name: string; age: number } | null) => {
     if (player) {
       applyPlayerData(player)
     }
@@ -87,8 +70,6 @@ export default function Home() {
           playerName={playerName}
           playerAge={playerAge}
           category={category}
-          playerDni={playerDni}
-          playerPhone={playerPhone}
           onSelectGame={handleSelectGame}
           onViewRankings={handleViewRankings}
         />
@@ -97,8 +78,6 @@ export default function Home() {
         <RoscoGame
           playerName={playerName}
           playerAge={playerAge}
-          playerDni={playerDni}
-          playerPhone={playerPhone}
           category={category}
           onFinish={handleFinishGame}
         />
@@ -107,8 +86,6 @@ export default function Home() {
         <MemotestGame
           playerName={playerName}
           playerAge={playerAge}
-          playerDni={playerDni}
-          playerPhone={playerPhone}
           category={category}
           onFinish={handleFinishGame}
         />
@@ -117,8 +94,6 @@ export default function Home() {
         <TriviaGame
           playerName={playerName}
           playerAge={playerAge}
-          playerDni={playerDni}
-          playerPhone={playerPhone}
           category={category}
           onFinish={handleFinishGame}
         />

@@ -12,8 +12,6 @@ import type { AgeCategory, RoscoQuestion } from "@/lib/game-data"
 interface RoscoGameProps {
   playerName: string
   playerAge: number
-  playerDni?: string
-  playerPhone?: string
   category: AgeCategory
   onFinish: () => void
 }
@@ -180,7 +178,7 @@ function CircularRosco({
   )
 }
 
-export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, category, onFinish }: RoscoGameProps) {
+export function RoscoGame({ playerName, playerAge, category, onFinish }: RoscoGameProps) {
   const [questions, setQuestions] = useState<RoscoQuestion[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answer, setAnswer] = useState("")
@@ -386,8 +384,6 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
 
     const sanitizedTurns = turnLog.filter((turn) => Number.isInteger(turn.questionId))
 
-    if (!playerDni || !playerPhone) return
-
     try {
       await fetch("/api/rosco-sessions", {
         method: "POST",
@@ -396,8 +392,6 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
           player: {
             name: playerName,
             age: playerAge,
-            dni: playerDni,
-            phone: playerPhone,
           },
           category,
           score,
@@ -417,9 +411,7 @@ export function RoscoGame({ playerName, playerAge, playerDni, playerPhone, categ
     correctAnswers,
     gameStatus,
     playerAge,
-    playerDni,
     playerName,
-    playerPhone,
     score,
     timeLeft,
     totalQuestions,

@@ -24,14 +24,14 @@ model User {
   id           Int              @id @default(autoincrement())
   name         String
   age          Int
-  dni          String           @unique @db.VarChar(25)
-  phone        String           @db.VarChar(20)
   createdAt    DateTime         @default(now())
 
   // Relaciones
   gameSessions GameSession[]
   scores       Score[]
   achievements UserAchievement[]
+
+  @@unique([name, age])
 }
 
 model GameSession {

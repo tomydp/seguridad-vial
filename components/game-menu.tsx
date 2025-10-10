@@ -8,8 +8,6 @@ interface GameMenuProps {
   playerName: string
   playerAge: number
   category: AgeCategory
-  playerDni?: string
-  playerPhone?: string
   onSelectGame: (game: "rosco" | "memotest" | "trivia") => void
   onViewRankings: () => void
 }
@@ -18,13 +16,9 @@ export function GameMenu({
   playerName,
   playerAge,
   category,
-  playerDni,
-  playerPhone,
   onSelectGame,
   onViewRankings,
 }: GameMenuProps) {
-  const dniLabel = playerDni?.trim() || "No registrado"
-  const phoneLabel = playerPhone?.trim() || "No registrado"
   const isChild = category === "niños"
   const categoryLabel = ageCategoryLabels[category]
   const gridLayout = isChild ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
@@ -41,16 +35,6 @@ export function GameMenu({
           <CardDescription className="text-sm lg:text-lg text-pretty">
             {playerAge} años • Categoría: <span className="font-bold">{categoryLabel}</span>
           </CardDescription>
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm sm:text-base text-muted-foreground">
-            <div className="flex flex-col border rounded-lg p-2 bg-secondary/10">
-              <dt className="font-semibold text-secondary-foreground">DNI</dt>
-              <dd className="font-medium text-foreground">{dniLabel}</dd>
-            </div>
-            <div className="flex flex-col border rounded-lg p-2 bg-secondary/10">
-              <dt className="font-semibold text-secondary-foreground">Teléfono</dt>
-              <dd className="font-medium text-foreground">{phoneLabel}</dd>
-            </div>
-          </dl>
           <p className="text-sm sm:text-lg text-muted-foreground text-pretty px-2">
             Te esperan los juegos de Educación Vial adaptados a tu edad. {availableDescription}
           </p>

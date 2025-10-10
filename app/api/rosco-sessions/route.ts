@@ -14,8 +14,6 @@ interface RoscoSessionPayload {
   player: {
     name: string
     age: number
-    dni: string
-    phone: string
   }
   category: string
   score: number
@@ -30,8 +28,8 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as RoscoSessionPayload
 
-    if (!body?.player?.dni) {
-      return NextResponse.json({ message: "Falta el DNI del jugador." }, { status: 400 })
+    if (!body?.player?.name?.trim() || !Number.isFinite(body?.player?.age)) {
+      return NextResponse.json({ message: "Datos del jugador inválidos." }, { status: 400 })
     }
 
     if (!Array.isArray(body.turns)) {
@@ -39,17 +37,14 @@ export async function POST(request: Request) {
     }
 
     const user = await prisma.user.upsert({
-      where: { dni: body.player.dni },
+      where: { name_age: { name: body.player.name.trim(), age: Math.floor(body.player.age) } },
       update: {
-        name: body.player.name,
-        age: body.player.age,
-        phone: body.player.phone,
+        name: body.player.name.trim(),
+        age: Math.floor(body.player.age),
       },
       create: {
-        name: body.player.name,
-        age: body.player.age,
-        dni: body.player.dni,
-        phone: body.player.phone,
+        name: body.player.name.trim(),
+        age: Math.floor(body.player.age),
       },
     })
 

@@ -9,8 +9,6 @@ import { triviaQuestions, type AgeCategory, type TriviaQuestion } from "@/lib/ga
 interface TriviaGameProps {
   playerName: string
   playerAge: number
-  playerDni?: string
-  playerPhone?: string
   category: AgeCategory
   onFinish: () => void
 }
@@ -40,14 +38,6 @@ const shuffle = <T,>(items: T[]): T[] => {
   return array
 }
 
-const buildOptions = (question: TriviaQuestion, pool: TriviaQuestion[]): string[] => {
-  const distractors = pool
-    .filter((item) => item.id !== question.id)
-    .map((item) => item.answer)
-  const picked = shuffle(distractors).slice(0, Math.min(3, distractors.length))
-  return shuffle([question.answer, ...picked])
-}
-
 const buildTriviaDeck = (): TriviaRound[] => {
   const totalAvailable = triviaQuestions.length
   if (!totalAvailable) return []
@@ -57,15 +47,13 @@ const buildTriviaDeck = (): TriviaRound[] => {
 
   return pool.map((question) => ({
     question,
-    options: buildOptions(question, triviaQuestions),
+    options: [...question.options],
   }))
 }
 
 export function TriviaGame({
   playerName,
   playerAge,
-  playerDni,
-  playerPhone,
   category,
   onFinish,
 }: TriviaGameProps) {
@@ -148,33 +136,29 @@ export function TriviaGame({
 
     const totalTime = Math.max(0, Math.round((Date.now() - startedAt) / 1000))
 
-    if (playerDni && playerPhone) {
-      void (async () => {
-        try {
-          await fetch("/api/trivia-sessions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              player: {
-                name: playerName,
-                age: playerAge,
-                dni: playerDni,
-                phone: playerPhone,
-              },
-              category,
-              score,
-              totalQuestions: questionsCount,
-              correctAnswers: correctCount,
-              wrongAnswers: wrongCount,
-              timeSpent: totalTime,
-              turns: answers.filter(Boolean),
-            }),
-          })
-        } catch (error) {
-          console.error("[TriviaGame] No se pudo guardar la partida", error)
-        }
-      })()
-    }
+    void (async () => {
+      try {
+        await fetch("/api/trivia-sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            player: {
+              name: playerName,
+              age: playerAge,
+            },
+            category,
+            score,
+            totalQuestions: questionsCount,
+            correctAnswers: correctCount,
+            wrongAnswers: wrongCount,
+            timeSpent: totalTime,
+            turns: answers.filter(Boolean),
+          }),
+        })
+      } catch (error) {
+        console.error("[TriviaGame] No se pudo guardar la partida", error)
+      }
+    })()
   }
 
   if (gameStatus === "finished") {
