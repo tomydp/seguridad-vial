@@ -86,7 +86,7 @@ async function main() {
     { letter: "D", prompt: "Comienza con D: ¿Qué significa la luz roja del semáforo?", answers: ["Detenerse"] },
     { letter: "D", prompt: "Contiene D: Documento que acredita titularidad del auto", answers: ["Tarjeta verde", "Cédula verde"] },
     { letter: "D", prompt: "Contiene D: Desnivel en la calzada para reducir la velocidad", answers: ["Badén"] },
-    { letter: "D", prompt: "Comienza con D: Documento personal del conductor obligatorio para conducir", answers: ["Licencia de conducir"] },
+    { letter: "D", prompt: "Contiene con D: Documento personal del conductor obligatorio para conducir", answers: ["Licencia de conducir"] },
     { letter: "D", prompt: "Comienza con D: Persona que maneja un vehículo", answers: ["Conductor"] },
     { letter: "D", prompt: "Contiene D: Señal que indica que se debe dar prioridad a otros vehículos", answers: ["Ceda el paso"] },
     { letter: "D", prompt: "Contiene D: Evento inesperado que involucra vehículos o peatones", answers: ["Accidente", "Siniestro"] },
